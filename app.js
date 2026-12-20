@@ -605,10 +605,23 @@ async function runAIReplies(targetRoleIds, triggerMsg, channelId) {
       });
     } catch (err) {
       console.error(`${role.name} 응답 오류:`, err);
-      showToast(`${role.name} 응답 실패: ${err.message}`);
+      const errMsg = `${role.name} 응답 실패: ${err.message}`;
+      showToast(errMsg, 10000);
+      if (el.typing) {
+        el.typing.textContent = `⚠️ ${errMsg}`;
+        el.typing.classList.remove("hidden");
+        setTimeout(() => {
+          if (state.activeAi.size === 0 && el.typing.textContent === `⚠️ ${errMsg}`) {
+            el.typing.classList.add("hidden");
+            el.typing.textContent = "";
+          }
+        }, 12000);
+      }
     } finally {
       state.activeAi.delete(roleId);
-      renderTyping();
+      if (state.activeAi.size > 0 || !el.typing.textContent.startsWith("⚠️")) {
+        renderTyping();
+      }
     }
   }
 }
@@ -714,7 +727,8 @@ async function callAI(provider, cfg, context, role) {
   }
 
   if (provider === "gemini") {
-    const model = cfg.model || AI_DEFAULTS.gemini.model;
+    const primaryModel = cfg.model || AI_DEFAULTS.gemini.model;
+    const candidates = [...new Set([primaryModel, "gemini-2.5-flash", "gemini-2.0-flash"])];
     const merged = [];
     for (const t of turns) {
       const roleName = t.role === "assistant" ? "model" : "user";
@@ -727,23 +741,32 @@ async function callAI(provider, cfg, context, role) {
     if (merged.length === 0 || merged[0].role !== "user") {
       merged.unshift({ role: "user", parts: [{ text: "(대화 시작)" }] });
     }
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      model
-    )}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
-    const res = await fetchWithTimeout(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: system }] },
-        contents: merged,
-      }),
-    });
-    if (!res.ok) throw new Error(await readApiError(res));
-    const data = await res.json();
-    return (data?.candidates?.[0]?.content?.parts || [])
-      .map((p) => p.text || "")
-      .join("")
-      .trim();
+    let lastErr = null;
+    for (const model of candidates) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+      const res = await fetchWithTimeout(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: system }] },
+          contents: merged,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return (data?.candidates?.[0]?.content?.parts || [])
+          .map((p) => p.text || "")
+          .join("")
+          .trim();
+      }
+      const errText = await readApiError(res);
+      lastErr = new Error(errText);
+      // 404(모델 없음)일 때만 다음 후보 모델로 재시도
+      if (res.status !== 404) throw lastErr;
+    }
+    throw lastErr || new Error("Gemini 응답을 가져오지 못했습니다.");
   }
 
   throw new Error(`지원하지 않는 AI 제공자: ${provider}`);
