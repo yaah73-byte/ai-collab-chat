@@ -64,7 +64,7 @@ const MENTION_ALIASES = {
 const AI_DEFAULTS = {
   openai: { model: "gpt-4o-mini", label: "챗GPT" },
   anthropic: { model: "claude-sonnet-4-5", label: "클로드" },
-  gemini: { model: "gemini-2.5-flash", label: "뮤즈" },
+  gemini: { model: "gemini-3.5-flash-lite", label: "뮤즈" },
 };
 
 const AI_SYSTEM = {
@@ -547,7 +547,13 @@ function getAISettings() {
     return {
       openai: { apiKey: raw?.openai?.apiKey || "", model: raw?.openai?.model || AI_DEFAULTS.openai.model },
       anthropic: { apiKey: raw?.anthropic?.apiKey || "", model: raw?.anthropic?.model || AI_DEFAULTS.anthropic.model },
-      gemini: { apiKey: raw?.gemini?.apiKey || "", model: raw?.gemini?.model || AI_DEFAULTS.gemini.model },
+      gemini: {
+        apiKey: raw?.gemini?.apiKey || "",
+        model:
+          !raw?.gemini?.model || raw.gemini.model === "gemini-2.5-flash"
+            ? AI_DEFAULTS.gemini.model
+            : raw.gemini.model,
+      },
     };
   } catch {
     return {

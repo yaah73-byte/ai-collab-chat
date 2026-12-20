@@ -23,7 +23,7 @@ GitHub Pages(정적 호스팅) + Firebase Realtime Database(실시간 동기화)
 2. 사용할 제공자의 API 키와 모델명을 입력하고 **저장**합니다.
    - 챗GPT(OpenAI): 기본 모델 `gpt-4o-mini`
    - 클로드(Anthropic): 기본 모델 `claude-sonnet-4-5`
-   - 뮤즈(Google Gemini): 기본 모델 `gemini-2.5-flash`
+   - 뮤즈(Google Gemini): 기본 모델 `gemini-3.5-flash-lite`
 3. 채팅 입력창에 `@챗GPT 이번 주 콘텐츠 아이디어 정리해 줘`처럼 멘션하면 해당 AI가 답장합니다.
 
 **보안 안내**
