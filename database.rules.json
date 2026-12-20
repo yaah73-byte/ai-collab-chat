@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "channels": {
+      ".read": true,
+      ".write": true,
+      "messages": {
+        ".indexOn": ["ts"]
+      }
+    }
+  }
+}
