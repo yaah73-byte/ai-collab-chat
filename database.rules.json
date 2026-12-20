@@ -1,10 +1,12 @@
 {
   "rules": {
+    ".read": "now < 1800284400000",
+    ".write": "now < 1800284400000",
     "channels": {
-      ".read": true,
-      ".write": true,
-      "messages": {
-        ".indexOn": ["ts"]
+      "$channelId": {
+        "messages": {
+          ".indexOn": ["ts"]
+        }
       }
     }
   }

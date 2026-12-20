@@ -41,7 +41,7 @@ GitHub Pages(정적 호스팅) + Firebase Realtime Database(실시간 동기화)
 - **요금제**: Spark (무료, $0/월)
 - **Realtime Database 위치**: 싱가포르 (`asia-southeast1`)
 - **데이터베이스 URL**: `https://ai-collab-chat-97473-default-rtdb.asia-southeast1.firebasedatabase.app`
-- **보안 규칙(테스트 모드)**: `2027-01-19`까지 읽기/쓰기 허용 (`now < 1800284400000`)
+- **보안 규칙(테스트 모드)**: `2027-01-19`까지 읽기/쓰기 허용 (`now < 1800284400000`), `channels/$channelId/messages`의 `ts` 필드에 `.indexOn` 적용
 
 ### 테스트 모드 만료 전 보안 규칙 갱신 예시
 
@@ -54,7 +54,12 @@ GitHub Pages(정적 호스팅) + Firebase Realtime Database(실시간 동기화)
     ".write": false,
     "channels": {
       ".read": true,
-      ".write": true
+      ".write": true,
+      "$channelId": {
+        "messages": {
+          ".indexOn": ["ts"]
+        }
+      }
     }
   }
 }
@@ -80,7 +85,7 @@ channels/{channelId}/messages/{messageId}
 index.html   화면 구조 (채팅 UI, AI 키 설정 모달)
 style.css    반응형 스타일
 app.js       Firebase 실시간 동기화 · 고정 · AI 멘션 호출 로직
-database.rules.json  보안 규칙 참고 파일
+database.rules.json  현재 적용된 보안 규칙 스냅샷
 .nojekyll    GitHub Pages Jekyll 처리 생략
 ```
 
